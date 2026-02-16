@@ -15,7 +15,11 @@ const MethodBadge: React.FC<{ method: string }> = ({ method }) => {
   );
 };
 
-const EndpointItem: React.FC<{ doc: EndpointDoc; delay: number }> = ({ doc, delay }) => {
+interface ApiDocsProps {
+    onRequest?: () => void;
+}
+
+const EndpointItem: React.FC<{ doc: EndpointDoc; delay: number; onRequest?: () => void }> = ({ doc, delay, onRequest }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   
@@ -31,6 +35,7 @@ const EndpointItem: React.FC<{ doc: EndpointDoc; delay: number }> = ({ doc, dela
   };
 
   const executeRequest = () => {
+    if (onRequest) onRequest(); // Trigger usage limit
     setIsLoading(true);
     setTestResponse(null);
 
@@ -203,7 +208,7 @@ const EndpointItem: React.FC<{ doc: EndpointDoc; delay: number }> = ({ doc, dela
   );
 };
 
-export const ApiDocs: React.FC = () => {
+export const ApiDocs: React.FC<ApiDocsProps> = ({ onRequest }) => {
   return (
     <div className="max-w-4xl mx-auto px-4 py-12 space-y-12">
       <div className="space-y-4 animate-slide-up-fade opacity-0" style={{ animationDelay: '0.1s' }}>
@@ -221,7 +226,7 @@ export const ApiDocs: React.FC = () => {
       <div className="space-y-4">
         <h2 className="text-xl font-semibold text-white mb-6 animate-slide-up-fade opacity-0" style={{ animationDelay: '0.2s' }}>Endpoints</h2>
         {API_DOCS.map((doc, i) => (
-          <EndpointItem key={i} doc={doc} delay={0.3 + (i * 0.1)} />
+          <EndpointItem key={i} doc={doc} delay={0.3 + (i * 0.1)} onRequest={onRequest} />
         ))}
       </div>
     </div>

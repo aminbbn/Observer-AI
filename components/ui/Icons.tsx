@@ -28,7 +28,8 @@ import {
   Lock,
   Shield,
   Database,
-  Server
+  Server,
+  Clock
 } from 'lucide-react';
 
 export {
@@ -61,5 +62,6 @@ export {
   Lock,
   Shield,
   Database,
-  Server
+  Server,
+  Clock
 };

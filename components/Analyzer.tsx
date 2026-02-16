@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Loader2, Zap, Globe, ArrowRight, Activity, Terminal, Lock, Cpu, Network, Shield, Database, Server, Code } from './ui/Icons';
+import { Search, Loader2, Zap, Globe, ArrowRight, Activity, Terminal, Lock, Cpu, Network, Shield, Database, Server, Code, Clock } from './ui/Icons';
 import { ResultsGrid } from './Analyzer/ResultsGrid';
 import { MOCK_RESULT } from '../utils/mockData';
 import { MockData } from '../types';
@@ -11,6 +11,7 @@ interface AnalyzerProps {
   setLoading: (loading: boolean) => void;
   data: MockData | null;
   setData: (data: MockData | null) => void;
+  onRequest?: () => void;
 }
 
 // --- Internal Components for Loading Screen ---
@@ -391,18 +392,27 @@ export const Analyzer: React.FC<AnalyzerProps> = ({
   loading, 
   setLoading, 
   data, 
-  setData 
+  setData,
+  onRequest
 }) => {
+
+  const [analysisTime, setAnalysisTime] = useState(0);
 
   const handleAnalyze = (e: React.FormEvent) => {
     e.preventDefault();
     if (!url) return;
     
+    // Trigger usage increment
+    if (onRequest) onRequest();
+
     setLoading(true);
     setData(null);
+    const startTime = performance.now();
 
     // Simulate Network Request - 3.5s to match animation cycle
     setTimeout(() => {
+      const endTime = performance.now();
+      setAnalysisTime(endTime - startTime);
       setLoading(false);
       setData(MOCK_RESULT);
     }, 3500);
@@ -495,13 +505,20 @@ export const Analyzer: React.FC<AnalyzerProps> = ({
                     </p>
                 </div>
 
-                <button 
-                    onClick={handleReset}
-                    className="group flex items-center space-x-2 px-5 py-3 bg-zinc-900/50 hover:bg-zinc-800/80 backdrop-blur-md border border-white/10 hover:border-white/20 rounded-xl text-zinc-300 transition-all text-sm font-medium hover:shadow-lg active:translate-y-0.5"
-                >
-                    <Search size={16} className="text-zinc-500 group-hover:text-zinc-300 transition-colors" />
-                    <span>Analyze Another URL</span>
-                </button>
+                <div className="flex flex-col md:items-end gap-4">
+                    <button 
+                        onClick={handleReset}
+                        className="group flex items-center space-x-2 px-5 py-3 bg-zinc-900/50 hover:bg-zinc-800/80 backdrop-blur-md border border-white/10 hover:border-white/20 rounded-xl text-zinc-300 transition-all text-sm font-medium hover:shadow-lg active:translate-y-0.5"
+                    >
+                        <Search size={16} className="text-zinc-500 group-hover:text-zinc-300 transition-colors" />
+                        <span>Analyze Another URL</span>
+                    </button>
+                    
+                    <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 bg-zinc-900/50 px-3 py-1.5 rounded-lg border border-white/10 shadow-inner">
+                        <Clock size={12} className="text-zinc-400" />
+                        <span>Execution: <span className="text-emerald-400 font-bold">{(analysisTime / 1000).toFixed(2)}s</span></span>
+                    </div>
+                </div>
              </div>
 
              <ResultsGrid data={data} />
